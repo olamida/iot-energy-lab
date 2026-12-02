@@ -58,8 +58,7 @@ class Signal:
         return Signal(t, val, base, events)
 
 
-def simulate(policy_factory, prof: PowerProfile, sig: Signal, seed: int,
-             noise_cC: float = 5.0, record: bool = False):
+def simulate(policy_factory, prof: PowerProfile, sig: Signal, seed: int, noise_cC: float = 5.0):
     """Run one policy over the signal. policy_factory() -> object with step(sample)->(tx, period),
     or the string 'periodic:<seconds>' for the always-transmit baseline."""
     rng = np.random.default_rng(seed + 12345)
@@ -122,11 +121,7 @@ def simulate(policy_factory, prof: PowerProfile, sig: Signal, seed: int,
         else:
             lat.append(float(rxt[hit[0]] - t0))
     ne = max(1, len(sig.events))
-    out = dict(avg_uA=avg_uA, life_years=life_years, wakes=wakes, tx_attempts=tx_attempts,
-               reports_lost=tx_lost, mean_err_cC=mean_err,
-               event_latency_s=float(np.mean(lat)) if lat else float("nan"),
-               missed_event_frac=missed / ne, n_events=len(sig.events))
-    if record:                      # used by experiments/make_animation.py only
-        out["rx_t"] = np.asarray(rx_t, dtype=int)
-        out["rx_v"] = np.asarray(rx_v)
-    return out
+    return dict(avg_uA=avg_uA, life_years=life_years, wakes=wakes, tx_attempts=tx_attempts,
+                reports_lost=tx_lost, mean_err_cC=mean_err,
+                event_latency_s=float(np.mean(lat)) if lat else float("nan"),
+                missed_event_frac=missed / ne, n_events=len(sig.events))

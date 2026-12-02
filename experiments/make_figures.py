@@ -9,8 +9,8 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
 for k, v in d.items():
     x = st.mean(float(r["event_latency_s"]) for r in v); y = st.mean(float(r["life_years"]) for r in v)
     ax[0].scatter(x, y, s=60, color="#c0392b" if k.startswith("adaptive") else "#2a6f97")
-    ax[0].annotate(k, (x, y), textcoords="offset points", xytext=(5, 4), fontsize=7)
-ax[0].set_xscale("log"); ax[0].set_xlabel("mean event-detection latency (s, log)"); ax[0].set_ylabel("battery life (years)")
+    off = {"adaptive(10-300s)": (-8, 9), "periodic-300s": (-6, -14), "adaptive(10-120s)": (-8, 9)}.get(k, (6, 4)); ax[0].annotate(k, (x, y), textcoords="offset points", xytext=off, fontsize=7, ha="right" if k in off else "left")
+ax[0].set_xscale("log"); ax[0].set_xlim(3, 400); ax[0].set_ylim(2, 9.2); ax[0].set_xlabel("mean event-detection latency (s, log)"); ax[0].set_ylabel("battery life (years)")
 ax[0].set_title("Lifetime vs responsiveness (illustrative power profile)")
 s = collections.defaultdict(lambda: collections.defaultdict(list))
 for r in rows:

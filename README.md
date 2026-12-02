@@ -2,7 +2,6 @@
 
 ![ci](https://github.com/olamida/iot-energy-lab/actions/workflows/ci.yml/badge.svg)
 
-
 **Question:** for a coin-cell sensor node on a low-power wireless SoC, how much battery life does a smarter
 *reporting policy* buy, and what does it cost in data quality and responsiveness? Simulation only; no hardware.
 
@@ -13,6 +12,31 @@ Silicon Labs EFR32-class parts (active, sleep, deep sleep, stop, shutoff), so th
 re-parameterised for a Series 2 target.
 
 ![results](figures/fig_iot.png)
+
+## At a glance
+
+![Infographic summarising the iot-energy-lab results](figures/infographic.png)
+
+![Animation: Animated from results/iot.csv (30 seeds): battery drain under five reporting policies. Power values are placeholders.](figures/anim_battery.gif)
+
+*Animated from results/iot.csv (30 seeds): battery drain under five reporting policies. Power values are placeholders. Regenerate with `python experiments/make_media.py`.*
+
+## Research context
+
+**Problem.** Battery-powered sensor nodes (cold chain, agriculture, buildings, remote grid assets) are costly to maintain, and their lifetime depends more on the wake-up schedule than on the payload. Teams need to choose a reporting policy *before* hardware exists, and to know which parameters the conclusion is sensitive to. **Decision it informs:** whether adaptive wake-up scheduling is worth implementing, and which hardware numbers must be measured first.
+
+**Published methods this repository implements or compares.**
+* **Adaptive duty cycling**: the adaptive policy is a battery-only analogue of the harvesting-aware adaptive duty cycling studied by Kansal et al. (2007).
+* **Energy-mode accounting** (active, sleep, deep sleep, stop, shutoff) as in vendor application notes such as AN0027; radio duty-cycling MACs such as B-MAC (Polastre et al. 2004) are background and are *not* modelled.
+* **One-at-a-time sensitivity analysis** (+/-50%) so the result is not mistaken for a hardware claim.
+
+**Industry tools this maps to (next steps, not used here).** Simplicity Studio Energy Profiler / Advanced Energy Monitor on a Silicon Labs EFR32 dev kit (measurement), Contiki-NG Energest, ns-3 energy models, Zephyr power management. The next step is to port `rp_step()` to one of these and replace the placeholder profile with measurements.
+
+**Open research questions.**
+* How do the rankings change with a *measured* power profile and real sleep-state leakage?
+* How do protocol effects (Thread parent polling, BLE connection events) change the cost of a wake-up?
+* What happens with energy harvesting and battery self-discharge instead of a fixed coin cell?
+
 
 > **Important:** every current/time number in `PowerProfile` is an **illustrative placeholder**, *not* a Silicon Labs
 > specification. I could not verify datasheet values from this environment. Replace them with your target's datasheet
@@ -62,21 +86,8 @@ python experiments/summarize.py && python experiments/make_figures.py && python 
 ```
 MIT licensed.
 
+## References
 
-## Simulated animation
-
-[![Adaptive vs periodic reporting over two simulated days](figures/demo_policy.gif)](figures/demo_policy.gif)
-
-*Adaptive vs periodic reporting over two simulated days. Regenerate with `python experiments/make_animation.py`; the frames are produced by this project's own simulator.*
-
-
-## How this connects
-
-Same embedded/resource-constrained thread as [`embedded-autonomy-sim`](https://github.com/olamida/embedded-autonomy-sim); network side is studied in [`mesh-routing-sim`](https://github.com/olamida/mesh-routing-sim).
-
-## Portfolio documentation
-
-- [`APP-GUIDE.md`](APP-GUIDE.md) — work executed and work still to do.
-- [`USER-GUIDE.md`](USER-GUIDE.md) — end-user manual.
-- [`PENDING-TASKS.md`](PENDING-TASKS.md) — AI session-continuity ledger.
-- [`SYSTEM-DOCUMENTATION.md`](SYSTEM-DOCUMENTATION.md) — developer/architecture reference.
+1. Kansal, A., Hsu, J., Zahedi, S. and Srivastava, M. B. (2007). Power management in energy harvesting sensor networks. *ACM Transactions on Embedded Computing Systems*.
+2. Polastre, J., Hill, J. and Culler, D. (2004). Versatile low power media access for wireless sensor networks (B-MAC). *ACM SenSys 2004*.
+3. Silicon Labs, AN0027 *Energy Optimization* (EFM32 family application note; defines energy modes EM0-EM4). https://www.silabs.com/documents/public/application-notes/AN0027.pdf
