@@ -72,7 +72,7 @@ Policies: always-transmit periodic (10/60/300 s), `change-trigger` (wake every 1
 ## Limitations
 * Placeholder power profile; no battery self-discharge, temperature, voltage droop, or radio duty-cycle/protocol details (BLE connection events, Thread parent polling, etc.).
 * One synthetic signal family; event detection defined as a delivered report >= 1 C from baseline within 15 min.
-* Footprint is compile-only (clang -Os, `results/footprint.csv`): 218 B (M33), 204 B (M0+), 392 B (AVR), zero library calls. No cycle counts.
+* Footprint is compile-only (clang -Os, `results/footprint.csv`): 218 B (M33), 204 B (M0+), 392 B (AVR), zero library calls. Byte counts depend on the compiler version, and there are no cycle counts.
 
 ## Next steps on real tooling
 Port `rp_step()` into a Simplicity Studio sleeptimer/event-driven example and measure with the Energy Profiler on a dev kit; replace the profile with measured numbers.
